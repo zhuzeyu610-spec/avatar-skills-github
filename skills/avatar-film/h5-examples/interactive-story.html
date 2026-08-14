@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>山寺漂流瓶</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(180deg, #F8F4E9 0%, #E8F3E8 100%);
+  font-family: "楷体", "KaiTi", "STKaiti", "宋体", "SimSun", serif;
+  overflow: hidden;
+}
+.container {
+  width: 100%;
+  max-width: 430px;
+  aspect-ratio: 9 / 16;
+  position: relative;
+  border-radius: 20px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+  overflow: hidden;
+  background: #000;
+}
+.video-player {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+.loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 15;
+  color: #fff;
+  font-size: 18px;
+  display: none;
+}
+.loading::after {
+  content: '';
+  display: block;
+  width: 32px;
+  height: 32px;
+  margin: 12px auto;
+  border: 3px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.error-tip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 18;
+  background: rgba(0,0,0,0.7);
+  color: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  display: none;
+  max-width: 80%;
+}
+.error-tip button {
+  margin-top: 12px;
+  padding: 8px 20px;
+  background: #86A789;
+  color: #fff;
+  border: none;
+  border-radius: 16px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.aside-box {
+  position: absolute;
+  bottom: 80px;
+  left: 16px;
+  right: 16px;
+  padding: 16px;
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(4px);
+  border-radius: 12px;
+  color: #fff;
+  font-size: 17px;
+  line-height: 1.6;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 10;
+}
+.aside-box.show {
+  opacity: 1;
+}
+.choices-area {
+  position: absolute;
+  bottom: 24px;
+  left: 16px;
+  right: 16px;
+  z-index: 12;
+  display: none;
+}
+.question {
+  font-size: 19px;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+  margin-bottom: 16px;
+  text-align: center;
+}
+.choice-btn {
+  width: 100%;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  background: rgba(255,255,255,0.8);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(134, 167, 137, 0.3);
+  border-radius: 24px;
+  font-size: 17px;
+  font-family: inherit;
+  color: #2C3639;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.3s ease;
+}
+.choice-btn.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+.choice-btn:active {
+  transform: translateY(0) scale(0.98);
+  background: rgba(210, 227, 200, 0.9);
+}
+.restart-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 14;
+  padding: 14px 28px;
+  background: rgba(134, 167, 137, 0.9);
+  color: #fff;
+  border: none;
+  border-radius: 24px;
+  font-size: 19px;
+  font-family: inherit;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  display: none;
+  transition: all 0.3s ease;
+}
+.restart-btn:active {
+  transform: translate(-50%, -50%) scale(0.95);
+}
+.skip-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 20;
+  padding: 6px 14px;
+  background: rgba(0, 0, 0, 0.4);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 16px;
+  font-size: 14px;
+  font-family: inherit;
+  backdrop-filter: blur(4px);
+  cursor: pointer;
+  display: none;
+  transition: all 0.3s ease;
+}
+.skip-btn:active {
+  background: rgba(255, 255, 255, 0.2);
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <button class="skip-btn">跳过 ⏭</button>
+  <div class="loading">加载中...</div>
+  <div class="error-tip">
+    <div>视频加载失败，请检查网络</div>
+    <button id="retryBtn">重试</button>
+  </div>
+  <video class="video-player" playsinline webkit-playsinline preload="auto"></video>
+  <div class="aside-box"></div>
+  <div class="choices-area">
+    <div class="question"></div>
+    <div class="choices-list"></div>
+  </div>
+  <button class="restart-btn">🌸 重新开始</button>
+</div>
+<script>
+const storyData = {"title":"互动剧情短片","root_node_id":"root","nodes":[{"node_id":"root","video_url":"https://lf9-bigspeech-sign.bytetos.com/bigspeech-platform/7633391066816806931/avatarfilm/render_videos/root_cgt-20260427194535-85xhl.mp4?lk3s=ec46513b&x-expires=1863690588&x-signature=BojX6Hup9mjMqDcEApps6cIneH4%3D","aside":"梅雨漫过青石板，山阶旁的溪水里飘来半旧的漂流瓶","dialogue":"哎呀这瓶子上还系着祈福绳，里面装的什么呀？","question":"捡到写满陌生人烦恼的漂流瓶，你会怎么处理？","choices":[{"text":"带回寺里照着地址回信开导","next_node_id":"root-1"},{"text":"把烦恼埋在老桃树下祝对方释怀","next_node_id":"root-2"}]},{"node_id":"root-1","video_url":"https://lf26-bigspeech-sign.bytetos.com/bigspeech-platform/7633389299811057683/avatarfilm/render_videos/root-1_cgt-20260427194958-hxw6l.mp4?lk3s=ec46513b&x-expires=1863690888&x-signature=X%2BOQq90hs2BuEP8pE%2BPJwCyxXUw%3D","aside":"烛火晃得宣纸发暖，你握着笔琢磨怎么说才妥当","dialogue":"小施主别着急呀，难走的路总有尽头的嘛","question":"你琢磨了半天不知道回信写什么，打算怎么落笔？","choices":[{"text":"写满山寺的春日趣事和新晒的梅子香","next_node_id":"root-1-1"},{"text":"抄一段刚学的禅理偈语送对方","next_node_id":"root-1-2"}]},{"node_id":"root-1-1","video_url":"https://lf6-bigspeech-sign.bytetos.com/bigspeech-platform/7633388898034876459/avatarfilm/render_videos/root-1-1_cgt-20260427195457-ws2kl.mp4?lk3s=ec46513b&x-expires=1863691199&x-signature=ZLM2HMdwtwuX4C9B0Vmti1VCR9A%3D","aside":"风铃挂在檐下风吹就响，和寺里的钟声凑得刚好","dialogue":"你看呀，把温柔传出去，总能收到更多暖意的","question":"","choices":[]},{"node_id":"root-1-2","video_url":"https://lf6-bigspeech-sign.bytetos.com/bigspeech-platform/7633389925974966291/avatarfilm/render_videos/root-1-2_cgt-20260427200003-qlnxs.mp4?lk3s=ec46513b&x-expires=1863691543&x-signature=jkKhBUql54RoPdaJYHpJPQgiYfY%3D","aside":"邮差来了三趟，都没提过有你的回信","dialogue":"是我讲的道理太生硬了，没能解开小施主的结啊","question":"","choices":[]},{"node_id":"root-2","video_url":"https://lf6-bigspeech-sign.bytetos.com/bigspeech-platform/7633394309181603882/avatarfilm/render_videos/root-2_cgt-20260427200546-kjz9d.mp4?lk3s=ec46513b&x-expires=1863691797&x-signature=AGwaFrYdyaaudOU0sWROevbMasQ%3D","aside":"桃花瓣飘落在土坑里，刚好盖住了漂流瓶的瓶塞","dialogue":"所有烦心事就留在这，来年都长成桃花好不好？","question":"埋瓶子时掉出半块未化的奶糖，你会怎么处理？","choices":[{"text":"把奶糖也埋进去当给烦恼的“安慰礼”","next_node_id":"root-2-1"},{"text":"剥了糖吃掉，甜份也算帮对方分担烦恼","next_node_id":"root-2-2"}]},{"node_id":"root-2-1","video_url":"https://lf3-bigspeech-sign.bytetos.com/bigspeech-platform/7633395421699932214/avatarfilm/render_videos/root-2-1_cgt-20260427201006-gmctx.mp4?lk3s=ec46513b&x-expires=1863692057&x-signature=2IheO3sbkoie3%2B6E%2BxXWDi4hiMg%3D","aside":"风一吹小花就晃，像有人站在那轻轻点头","dialogue":"原来和烦心事好好告别，也能长出小惊喜呀","question":"","choices":[]},{"node_id":"root-2-2","video_url":"https://lf6-bigspeech-sign.bytetos.com/bigspeech-platform/7633392966891601962/avatarfilm/render_videos/root-2-2_cgt-20260427201421-w4r9w.mp4?lk3s=ec46513b&x-expires=1863692446&x-signature=j0oHwyjCcsXMHKxX2LtIS0P%2Fvtg%3D","aside":"你蹲在禅房抄经，窗外传来小徒弟追跑的笑闹声","dialogue":"早知道过期的糖不能吃，这下可算吃了大亏咯","question":"","choices":[]}]};
+
+const nodeMap = {};
+storyData.nodes.forEach(node => nodeMap[node.node_id] = node);
+
+const loading = document.querySelector('.loading');
+const errorTip = document.querySelector('.error-tip');
+const retryBtn = document.querySelector('#retryBtn');
+const video = document.querySelector('.video-player');
+const asideBox = document.querySelector('.aside-box');
+const choicesArea = document.querySelector('.choices-area');
+const questionEl = document.querySelector('.question');
+const choicesList = document.querySelector('.choices-list');
+const restartBtn = document.querySelector('.restart-btn');
+const skipBtn = document.querySelector('.skip-btn');
+
+let currentNodeId = storyData.root_node_id;
+let typewriterTimer = null;
+
+document.addEventListener('click', function unmute() {
+  if (video.muted) {
+    video.muted = false;
+  }
+  document.removeEventListener('click', unmute);
+}, { once: true });
+
+loadNode(currentNodeId);
+
+skipBtn.addEventListener('click', () => {
+  video.pause();
+  asideBox.classList.remove('show');
+  clearTimeout(typewriterTimer);
+  skipBtn.style.display = 'none';
+  const node = nodeMap[currentNodeId];
+  if (node.choices && node.choices.length > 0) {
+    showChoices(node);
+  } else {
+    restartBtn.style.display = 'block';
+  }
+});
+
+function loadNode(nodeId) {
+  currentNodeId = nodeId;
+  const node = nodeMap[nodeId];
+  hideAll();
+  loading.style.display = 'block';
+  
+  video.src = node.video_url;
+  video.load();
+  
+  video.oncanplay = () => {
+    loading.style.display = 'none';
+    errorTip.style.display = 'none';
+    video.style.display = 'block';
+    var p = video.play();
+    if (p && p.catch) p.catch(function(){
+      video.muted = true;
+      video.play();
+    });
+    playTypewriter(node.aside);
+    skipBtn.style.display = 'block';
+  };
+  
+  video.onerror = () => {
+    loading.style.display = 'none';
+    errorTip.style.display = 'block';
+  };
+  
+  video.onended = () => {
+    asideBox.classList.remove('show');
+    clearTimeout(typewriterTimer);
+    skipBtn.style.display = 'none';
+    if (node.choices && node.choices.length > 0) {
+      showChoices(node);
+    } else {
+      restartBtn.style.display = 'block';
+    }
+  };
+  
+  document.querySelector('.container').onclick = (e) => {
+    if (e.target === video || e.target === document.querySelector('.container')) {
+      asideBox.classList.remove('show');
+      clearTimeout(typewriterTimer);
+    }
+  };
+}
+
+function playTypewriter(text) {
+  asideBox.innerHTML = '';
+  asideBox.classList.add('show');
+  let index = 0;
+  const len = text.length;
+  function type() {
+    if (index < len) {
+      asideBox.innerHTML += text.charAt(index);
+      index++;
+      typewriterTimer = setTimeout(type, 150);
+    }
+  }
+  type();
+}
+
+function showChoices(node) {
+  choicesArea.style.display = 'block';
+  questionEl.textContent = node.question || '';
+  choicesList.innerHTML = '';
+  node.choices.forEach((choice, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = choice.text;
+    btn.addEventListener('click', () => loadNode(choice.next_node_id));
+    choicesList.appendChild(btn);
+    setTimeout(() => btn.classList.add('show'), idx * 150);
+  });
+}
+
+function hideAll() {
+  loading.style.display = 'none';
+  errorTip.style.display = 'none';
+  video.style.display = 'none';
+  asideBox.classList.remove('show');
+  choicesArea.style.display = 'none';
+  restartBtn.style.display = 'none';
+  skipBtn.style.display = 'none';
+  clearTimeout(typewriterTimer);
+}
+
+retryBtn.addEventListener('click', () => loadNode(currentNodeId));
+restartBtn.addEventListener('click', () => loadNode(storyData.root_node_id));
+</script>
+</body>
+</html>

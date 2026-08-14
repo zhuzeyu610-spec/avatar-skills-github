@@ -1,0 +1,20 @@
+{
+  "vendor_avatar_film_dir": "vendor/avatar-film",
+  "output_dir": "output",
+  "default_mode": "interactive-story",
+  "default_story_nodes": [
+    "root",
+    "root-1",
+    "root-2",
+    "root-1-1",
+    "root-1-2",
+    "root-2-1",
+    "root-2-2"
+  ],
+  "render": {
+    "ratio": "9:16",
+    "resolution": "720p",
+    "duration": -1,
+    "use_parent_frames": true
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "mode": "candidate-vote",
+  "theme": "AI分身年度高光时刻票选",
+  "persona": "主角活泼、爱吐槽，但关键时刻很认真",
+  "style": "热血挑战",
+  "target_user": "抖音年轻用户",
+  "voice_mode": "free",
+  "auto_mode": true,
+  "ref_images": [
+    {
+      "path": "/Users/bytedance/Downloads/知识库/分发上线汇总/image.png",
+      "usage": "主角形象"
+    },
+    {
+      "path": "/Users/bytedance/Downloads/知识库/分发上线汇总/image (1).png",
+      "usage": "主角形象"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "candidate-1",
+      "title": "逆风翻盘",
+      "description": "主角在压力最大的时刻完成惊天反转",
+      "fake_percent": 42
+    },
+    {
+      "id": "candidate-2",
+      "title": "默契挑战",
+      "description": "主角用一次大胆选择赢得全场认可",
+      "fake_percent": 33
+    },
+    {
+      "id": "candidate-3",
+      "title": "隐藏惊喜",
+      "description": "主角发现被忽略的线索并触发惊喜结果",
+      "fake_percent": 25
+    }
+  ]
+}

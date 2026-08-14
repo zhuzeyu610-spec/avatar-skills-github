@@ -1,0 +1,14 @@
+{
+  "theme": "AI分身在深夜收到来自未来的求救信号",
+  "persona": "主角活泼、爱吐槽，但关键时刻很勇敢",
+  "style": "悬疑反转",
+  "target_user": "抖音年轻用户",
+  "voice_mode": "free",
+  "auto_mode": true,
+  "ref_images": [
+    {
+      "path": "inputs/assets/avatar.jpg",
+      "usage": "主角形象"
+    }
+  ]
+}

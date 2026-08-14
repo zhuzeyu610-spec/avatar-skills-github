@@ -1,0 +1,14 @@
+config.json
+**/config.json
+.env
+*.key
+*.secret
+output/
+**/output/
+__pycache__/
+**/__pycache__/
+.pytest_cache/
+**/.pytest_cache/
+.DS_Store
+__MACOSX/
+

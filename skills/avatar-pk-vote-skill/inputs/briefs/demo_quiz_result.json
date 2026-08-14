@@ -1,0 +1,39 @@
+{
+  "mode": "quiz-result",
+  "theme": "AI分身隐藏人格测评",
+  "persona": "主角活泼、爱吐槽，但关键时刻很认真",
+  "style": "治愈陪伴",
+  "target_user": "抖音年轻用户",
+  "voice_mode": "free",
+  "auto_mode": true,
+  "ref_images": [
+    {
+      "path": "/Users/bytedance/Downloads/知识库/分发上线汇总/image.png",
+      "usage": "主角形象"
+    },
+    {
+      "path": "/Users/bytedance/Downloads/知识库/分发上线汇总/image (1).png",
+      "usage": "主角形象"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "result-1",
+      "title": "勇敢行动派",
+      "description": "主角用直接行动回应压力和挑战",
+      "fake_percent": 38
+    },
+    {
+      "id": "result-2",
+      "title": "冷静观察派",
+      "description": "主角先观察线索再做关键决定",
+      "fake_percent": 34
+    },
+    {
+      "id": "result-3",
+      "title": "温柔守护派",
+      "description": "主角把陪伴和守护放在第一位",
+      "fake_percent": 28
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+config.json
+vendor/avatar-film/config.json
+**/config.json
+.env
+*.key
+*.secret
+output/
+__pycache__/
+*.pyc
+*.log
+.pytest_cache/
+.DS_Store

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avatar Film - 创作进度</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #0f0f13;
+  color: #e0e0e0;
+  min-height: 100vh;
+}
+.header {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  padding: 20px 32px;
+  border-bottom: 1px solid #2a2a3e;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header h1 {
+  font-size: 20px;
+  font-weight: 600;
+  background: linear-gradient(90deg, #a78bfa, #60a5fa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.header .status-badge {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.status-running { background: rgba(251, 191, 36, 0.15); color: #fbbf24; }
+.status-done { background: rgba(52, 211, 153, 0.15); color: #34d399; }
+.status-error { background: rgba(248, 113, 113, 0.15); color: #f87171; }
+.container {
+  display: flex;
+  height: calc(100vh - 73px);
+}
+.left-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  border-right: 1px solid #2a2a3e;
+}
+.right-panel {
+  width: 500px;
+  min-width: 420px;
+  display: flex;
+  flex-direction: column;
+  background: #13131a;
+}
+.right-panel-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid #2a2a3e;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.right-panel-header h2 {
+  font-size: 15px;
+  font-weight: 500;
+  color: #a0a0b0;
+}
+.copy-btn {
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid #3a3a4e;
+  background: transparent;
+  color: #a78bfa;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.copy-btn:hover { background: rgba(167, 139, 250, 0.1); }
+.copy-btn.copied { color: #34d399; border-color: #34d399; }
+.h5-preview {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.h5-preview iframe {
+  width: 100%;
+  height: 100%;
+  border: 1px solid #2a2a3e;
+  border-radius: 12px;
+  background: #1a1a24;
+}
+.h5-no-preview {
+  text-align: center;
+  color: #606070;
+  font-size: 14px;
+}
+#nodeList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.node-card {
+  background: #1a1a24;
+  border: 1px solid #2a2a3e;
+  border-radius: 10px;
+  padding: 10px;
+  transition: border-color 0.3s;
+}
+.node-card:hover { border-color: #4a4a6e; }
+.node-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.node-id {
+  font-size: 12px;
+  font-weight: 600;
+  color: #a78bfa;
+  font-family: monospace;
+}
+.node-status {
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 500;
+}
+.st-pending { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
+.st-generating { background: rgba(251, 191, 36, 0.15); color: #fbbf24; }
+.st-succeeded { background: rgba(52, 211, 153, 0.15); color: #34d399; }
+.st-failed { background: rgba(248, 113, 113, 0.15); color: #f87171; }
+.node-prompt {
+  font-size: 11px;
+  color: #9090a0;
+  line-height: 1.4;
+  margin-bottom: 8px;
+  max-height: 56px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  cursor: pointer;
+  transition: max-height 0.3s ease;
+}
+.node-prompt:hover {
+  max-height: none;
+  -webkit-line-clamp: unset;
+}
+.node-video {
+  border-radius: 6px;
+  overflow: hidden;
+  background: #000;
+  aspect-ratio: 9/16;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.node-video video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.node-copy-video {
+  margin-top: 6px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid #3a3a4e;
+  background: transparent;
+  color: #60a5fa;
+  font-size: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.node-copy-video:hover { background: rgba(96, 165, 250, 0.1); }
+.node-copy-video.copied { color: #34d399; border-color: #34d399; }
+.placeholder {
+  text-align: center;
+  color: #606070;
+}
+.placeholder-icon {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+.placeholder-text {
+  font-size: 12px;
+  color: #606070;
+}
+.progress-bar {
+  margin: 16px 0;
+  height: 4px;
+  background: #2a2a3e;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #a78bfa, #60a5fa);
+  border-radius: 2px;
+  transition: width 0.5s ease;
+}
+.stats {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.stat-item {
+  padding: 10px 16px;
+  background: #1a1a24;
+  border-radius: 8px;
+  border: 1px solid #2a2a3e;
+}
+.stat-value {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.stat-label {
+  font-size: 11px;
+  color: #606070;
+}
+.refresh-hint {
+  text-align: center;
+  padding: 12px;
+  color: #606070;
+  font-size: 12px;
+  border-top: 1px solid #2a2a3e;
+}
+@media (max-width: 900px) {
+  .container { flex-direction: column; }
+  .right-panel { width: 100%; height: 50vh; }
+  .left-panel { height: 50vh; }
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>🎬 Avatar Film 创作进度</h1>
+  <span class="status-badge status-running" id="globalStatus">加载中...</span>
+</div>
+<div class="container">
+  <div class="left-panel" id="leftPanel">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="stats" id="stats"></div>
+    <div id="nodeList"></div>
+    <div class="refresh-hint">💡 视频更新后会实时刷新</div>
+  </div>
+  <div class="right-panel">
+    <div class="right-panel-header">
+      <h2>H5 互动预览</h2>
+      <button class="copy-btn" id="copyBtn" onclick="copyH5Link()">复制链接</button>
+    </div>
+    <div class="h5-preview" id="h5Container"></div>
+  </div>
+</div>
+
+<script>
+// __DATA_PLACEHOLDER__ 会被 progress_upload.py 替换为实际 JSON 数据
+const DATA = __DATA_PLACEHOLDER__;
+
+function getStatusClass(status) {
+  if (!status || status === 'pending') return 'st-pending';
+  if (status === 'generating') return 'st-generating';
+  if (status === 'succeeded') return 'st-succeeded';
+  if (status === 'failed') return 'st-failed';
+  return 'st-pending';
+}
+
+function getStatusText(status) {
+  if (!status || status === 'pending') return '待处理';
+  if (status === 'generating') return '生成中';
+  if (status === 'succeeded') return '已完成';
+  if (status === 'failed') return '失败';
+  return status;
+}
+
+function render() {
+  const items = DATA.items || [];
+  const total = items.length;
+  const succeeded = items.filter(i => i.render_status === 'succeeded').length;
+  const generating = items.filter(i => i.render_status === 'generating').length;
+  const failed = items.filter(i => i.render_status === 'failed').length;
+  const pending = total - succeeded - generating - failed;
+
+  const pct = total > 0 ? Math.round((succeeded / total) * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  const gs = document.getElementById('globalStatus');
+  if (succeeded === total) {
+    gs.className = 'status-badge status-done';
+    gs.textContent = '全部完成 ✓';
+  } else if (failed > 0 && generating === 0 && pending === 0) {
+    gs.className = 'status-badge status-error';
+    gs.textContent = `完成（${failed}个失败）`;
+  } else {
+    gs.className = 'status-badge status-running';
+    gs.textContent = `渲染中 ${succeeded}/${total}`;
+  }
+
+  document.getElementById('stats').innerHTML = `
+    <div class="stat-item"><div class="stat-value" style="color:#34d399">${succeeded}</div><div class="stat-label">已完成</div></div>
+    <div class="stat-item"><div class="stat-value" style="color:#fbbf24">${generating}</div><div class="stat-label">生成中</div></div>
+    <div class="stat-item"><div class="stat-value" style="color:#94a3b8">${pending}</div><div class="stat-label">待处理</div></div>
+    <div class="stat-item"><div class="stat-value" style="color:#f87171">${failed}</div><div class="stat-label">失败</div></div>
+  `;
+
+  document.getElementById('nodeList').innerHTML = items.map((item, idx) => {
+    const st = item.render_status || 'pending';
+    const videoHtml = st === 'succeeded' && item.video_url
+      ? `<video src="${item.video_url}" controls playsinline preload="metadata"></video>`
+      : `<div class="placeholder"><div class="placeholder-icon">${st === 'generating' ? '⏳' : st === 'failed' ? '❌' : '⏸️'}</div><div class="placeholder-text">${getStatusText(st)}${item.render_error ? ': ' + item.render_error : ''}</div></div>`;
+    const copyBtn = st === 'succeeded' && item.video_url
+      ? `<button class="node-copy-video" onclick="copyVideoUrl(this, ${idx})">复制链接</button>`
+      : '';
+    return `
+      <div class="node-card">
+        <div class="node-header">
+          <span class="node-id">${item.node_id || 'unknown'}</span>
+          <span class="node-status ${getStatusClass(st)}">${getStatusText(st)}</span>
+        </div>
+        <div class="node-prompt">${item.prompt || ''}</div>
+        <div class="node-video">${videoHtml}</div>
+        ${copyBtn}
+      </div>`;
+  }).join('');
+
+  const h5Container = document.getElementById('h5Container');
+  const h5Url = (DATA.metadata && DATA.metadata.h5_url) || '';
+  if (h5Url) {
+    h5Container.innerHTML = `<iframe src="${h5Url}" sandbox="allow-scripts allow-same-origin allow-popups" allow="autoplay"></iframe>`;
+  } else {
+    h5Container.innerHTML = '<div class="h5-no-preview"><p>H5 页面链接将在渲染完成后显示</p></div>';
+  }
+}
+
+function copyToClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text);
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  return Promise.resolve();
+}
+
+function copyH5Link() {
+  const url = (DATA.metadata && DATA.metadata.h5_url) || '';
+  if (!url) { alert('H5 链接尚未生成'); return; }
+  copyToClipboard(url).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制链接'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function copyVideoUrl(btn, idx) {
+  const item = (DATA.items || [])[idx];
+  if (!item || !item.video_url) return;
+  copyToClipboard(item.video_url).then(() => {
+    btn.textContent = '已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制链接'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+render();
+</script>
+</body>
+</html>
